@@ -1,0 +1,11 @@
+{
+  "name": "Your creator name",
+  "niche": "women's fashion and home decor",
+  "style": "affordable, cozy, mom-friendly",
+  "audience": "women 25-45 in the US who shop Amazon, Target, Walmart and Nordstrom",
+  "platforms": ["LTK", "Instagram", "Pinterest", "TikTok"],
+  "voice": "warm, casual, uses emojis sparingly",
+  "posts_per_week": 5,
+  "region": "US",
+  "pinterest_interests": ["womens_fashion", "home_decor"]
+}
