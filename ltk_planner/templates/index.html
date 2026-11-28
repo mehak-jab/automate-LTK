@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTK content planner · week of {{ week_start }}</title>
+<style>
+  :root { --ink:#1f1f1f; --muted:#6b6b6b; --line:#e6e2dc; --bg:#faf8f5; --accent:#b0476b; --ok:#2f7d4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 28px; border-bottom:1px solid var(--line); background:#fff; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; flex:1; }
+  header a { color:var(--muted); text-decoration:none; }
+  main { display:grid; grid-template-columns:300px 1fr; gap:24px; padding:24px 28px; max-width:1300px; margin:auto; }
+  @media (max-width:850px) { main { grid-template-columns:1fr; } }
+  section.card, article { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+  h2 { font-size:15px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  ul { padding-left:18px; margin:0; }
+  li { margin-bottom:6px; }
+  .small { color:var(--muted); font-size:13px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:#f2e6ea; color:var(--accent); margin-right:4px; }
+  .status-approved { border-left:4px solid var(--ok); }
+  .status-skipped { opacity:.5; }
+  textarea { width:100%; min-height:90px; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; }
+  input[type=url], input[type=number] { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  input[type=url] { width:100%; }
+  button { font:inherit; padding:6px 14px; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  .error { background:#fdecec; border:1px solid #f3b9b9; padding:10px 14px; border-radius:8px; margin-bottom:16px; }
+  .meta { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .meta h3 { margin:0; font-size:17px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Week of {{ week_start.strftime("%B %-d, %Y") }}</h1>
+  <a href="/?week={{ prev_week }}">← Previous week</a>
+  <a href="/">This week</a>
+  <a href="/?week={{ next_week }}">Next week →</a>
+</header>
+<main>
+  <aside>
+    <section class="card">
+      <h2>Shopping calendar</h2>
+      {% if events %}
+      <ul>
+        {% for e in events %}
+        <li><strong>{{ e.name }}</strong> · {{ e.date.strftime("%b %-d") }}<br><span class="small">{{ e.hint }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="small">No major dates this week.</p>{% endif %}
+    </section>
+    <section class="card">
+      <h2>Keywords</h2>
+      {% for k in keywords[:20] %}<span class="tag" title="{{ k.source }}">{{ k.keyword }}</span>{% else %}<p class="small">Add keywords in data/keywords.csv or set a Pinterest token.</p>{% endfor %}
+    </section>
+    <section class="card">
+      <h2>Plan this week</h2>
+      <form method="post" action="/generate">
+        <input type="hidden" name="week" value="{{ week_start }}">
+        <label class="small">Posts <input type="number" name="posts" value="{{ profile.get('posts_per_week', 5) }}" min="1" max="14"></label>
+        <div class="row"><button class="primary">Suggest post ideas</button></div>
+        <p class="small">Uses the calendar, keywords and data/profile.json. Takes up to a minute.</p>
+      </form>
+    </section>
+  </aside>
+
+  <div>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    {% for i in ideas %}
+    <article id="idea-{{ i.id }}" class="status-{{ i.status }}">
+      <div class="meta">
+        <h3>{{ i.title }}</h3>
+        <span class="tag">{{ i.format }}</span>
+        <span class="small">{{ i.post_date }} · {{ i.event }} · {{ i.status }}</span>
+      </div>
+      <p><strong>Hook:</strong> {{ i.hook }}</p>
+      <p class="small">{{ i.why }}</p>
+      <p class="small"><strong>Find in the LTK app:</strong> {{ i.product_searches | join(", ") }}</p>
+      <form method="post" action="/ideas/{{ i.id }}">
+        <input type="hidden" name="week" value="{{ week_start }}">
+        <textarea name="caption">{{ i.caption }}</textarea>
+        <p class="small">{{ i.hashtags | join(" ") }}</p>
+        <label class="small">LTK post link (paste after you publish in the LTK app)
+          <input type="url" name="ltk_link" value="{{ i.ltk_link }}" placeholder="https://liketk.it/...">
+        </label>
+        <div class="row">
+          <button name="status" value="approved" class="primary">Approve</button>
+          <button name="status" value="skipped">Skip</button>
+          <button>Save edits</button>
+        </div>
+      </form>
+    </article>
+    {% else %}
+    <section class="card"><p>No ideas for this week yet. Click <strong>Suggest post ideas</strong> to get started.</p></section>
+    {% endfor %}
+  </div>
+</main>
+</body>
+</html>
